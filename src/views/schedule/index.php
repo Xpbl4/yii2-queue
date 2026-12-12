@@ -7,6 +7,7 @@ use yii\helpers\Html;
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ArrayDataProvider */
 /* @var $canPause bool */
+/* @var $searchModel xpbl4\queue\models\ScheduleSearch */
 
 $this->title = Yii::t('xpbl4/queue', 'Schedule');
 $this->params['breadcrumbs'][] = $this->title;
@@ -14,6 +15,7 @@ $this->params['breadcrumbs'][] = $this->title;
 <div class="panel panel-default queue-schedule-index">
 	<?= GridView::widget([
 		'dataProvider' => $dataProvider,
+		'filterModel' => $searchModel,
 		'options' => ['class' => 'grid-view table-responsive'],
 		'tableOptions' => ['class' => 'table table-striped table-hover'],
 		'columns' => [
@@ -33,11 +35,13 @@ $this->params['breadcrumbs'][] = $this->title;
 					},
 				],
 			],
-			['attribute' => 'name', 'label' => Yii::t('xpbl4/queue', 'Name')],
-			['attribute' => 'schedule', 'label' => Yii::t('xpbl4/queue', 'Schedule')],
-			['attribute' => 'job', 'label' => Yii::t('xpbl4/queue', 'Job')],
+			'name',
+			'schedule',
+			'job',
 			[
+				'attribute' => 'next',
 				'label' => Yii::t('xpbl4/queue', 'Next Run'),
+				'filter' => Html::activeDropDownList($searchModel, 'state', \xpbl4\queue\models\ScheduleSearch::stateLabels(), ['class' => 'form-control', 'prompt' => '']),
 				'value' => function ($model) {
 					if ($model['paused'] === null) return Yii::$app->formatter->asDatetime($model['next']);
 
@@ -45,6 +49,7 @@ $this->params['breadcrumbs'][] = $this->title;
 				},
 			],
 			[
+				'attribute' => 'last',
 				'label' => Yii::t('xpbl4/queue', 'Last Run'),
 				'format' => 'raw',
 				'value' => function ($model) {

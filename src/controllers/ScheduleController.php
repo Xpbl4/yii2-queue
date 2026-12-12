@@ -4,8 +4,8 @@ namespace xpbl4\queue\controllers;
 
 use xpbl4\queue\models\QueueJob;
 use xpbl4\queue\models\QueueSchedule;
+use xpbl4\queue\models\ScheduleSearch;
 use xpbl4\queue\Scheduler;
-use yii\data\ArrayDataProvider;
 use yii\di\Instance;
 use yii\web\NotFoundHttpException;
 
@@ -21,24 +21,12 @@ class ScheduleController extends Controller
 	 */
 	public function actionIndex()
 	{
-		$scheduler = $this->getScheduler();
-		$models = [];
-		$paused = $scheduler->getPaused();
-		foreach ($scheduler->jobs as $name => $config) {
-			$job = $config['job'];
-			$models[] = [
-				'name' => $name,
-				'schedule' => $config['schedule'],
-				'job' => is_array($job) ? ($job['class'] ?? '').(isset($job['route']) ? ' '.$job['route'] : '') : (is_string($job) ? $job : get_class($job)),
-				'next' => $scheduler->getNextRun($name),
-				'last' => $scheduler->getLastJob($name),
-				'paused' => $paused[$name] ?? null,
-			];
-		}
+		$searchModel = new ScheduleSearch();
 
 		return $this->render('index', [
 			'canPause' => QueueSchedule::isAvailable(),
-			'dataProvider' => new ArrayDataProvider(['allModels' => $models, 'key' => 'name', 'pagination' => false, 'sort' => false]),
+			'searchModel' => $searchModel,
+			'dataProvider' => $searchModel->search($this->getScheduler(), \Yii::$app->request->queryParams),
 		]);
 	}
 
