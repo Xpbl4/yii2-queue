@@ -6,7 +6,7 @@ Additions to [yiisoft/yii2-queue](https://github.com/yiisoft/yii2-queue):
 - `Scheduler` – pushes recurring jobs on cron expressions; `yii schedule/run` runs from cron every minute.
   A job can start paused (`'paused' => true`) and be paused or resumed from the admin.
 - `jobs\CommandJob` – runs a console command in the queue worker, to move a cron command to the schedule.
-- `Module` – admin screens: the job log (view, retry a failed job, cancel a waiting job) and the schedule (next and last run, run now, pause and resume).
+- `Module` – admin screens: the job log (view, put a console command from `Module::$commands` to the queue with a delay, retry a failed job, cancel a waiting job) and the schedule (next and last run, run now, pause and resume).
 
 ## Installation
 
@@ -67,6 +67,8 @@ Web application (the admin screens):
     'queue' => [
         'class' => \xpbl4\queue\Module::class,
         'roles' => ['admin'],
+        // console commands that may be put to the queue from the job log (none by default)
+        'commands' => ['app/runtime-clean' => 'Clean runtime'],
     ],
 ],
 ```

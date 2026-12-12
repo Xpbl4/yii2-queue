@@ -5,13 +5,14 @@ namespace xpbl4\queue;
 use Yii;
 
 /**
- * Admin screens of the queue: the job log (retry, cancel) and the schedule (run now).
+ * Admin screens of the queue: the job log (add a console command, retry, cancel) and the schedule (run now, pause).
  *
  * ```php
  * 'modules' => [
  *     'queue' => [
  *         'class' => \xpbl4\queue\Module::class,
  *         'roles' => ['admin'],
+ *         'commands' => ['app/runtime-clean' => 'Clean runtime'],
  *     ],
  * ],
  * ```
@@ -23,6 +24,9 @@ class Module extends \yii\base\Module
 
 	/** @var string id of the scheduler component */
 	public $scheduler = 'scheduler';
+
+	/** @var array [route => label] console commands that may be put to the queue from the job log; none by default */
+	public $commands = [];
 
 	/** @var array roles allowed to use the screens */
 	public $roles = ['@'];

@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.0.2
+
+- Job log: put a console command from `Module::$commands` to the queue, with parameters and a delay (`models\CommandForm`).
+
 ## 1.0.1
 
 - Job log search: filters by attempts and by pushed, started and finished date (one date or a range "<from> - <to>").

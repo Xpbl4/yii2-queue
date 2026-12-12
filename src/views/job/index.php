@@ -3,6 +3,7 @@
 use xpbl4\queue\models\QueueJob;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
+use yii\helpers\Html;
 
 /* @var $this yii\web\View */
 /* @var $searchModel xpbl4\queue\models\QueueJobSearch */
@@ -12,6 +13,9 @@ $this->title = Yii::t('xpbl4/queue', 'Jobs');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="panel panel-default queue-job-index">
+	<?php if (!empty($this->context->module->commands)): ?>
+		<div class="panel-body"><?= Html::a(Yii::t('xpbl4/queue', 'Create'), ['create'], ['class' => 'btn btn-success']) ?></div>
+	<?php endif; ?>
 	<?= GridView::widget([
 		'dataProvider' => $dataProvider,
 		'filterModel' => $searchModel,

@@ -2,6 +2,7 @@
 
 namespace xpbl4\queue\controllers;
 
+use xpbl4\queue\models\CommandForm;
 use xpbl4\queue\models\QueueJob;
 use xpbl4\queue\models\QueueJobSearch;
 use Yii;
@@ -27,6 +28,26 @@ class JobController extends Controller
 			'searchModel' => $searchModel,
 			'dataProvider' => $searchModel->search(Yii::$app->request->queryParams),
 		]);
+	}
+
+	/**
+	 * Puts a console command from [[\xpbl4\queue\Module::$commands]] to the queue.
+	 * @return string|\yii\web\Response
+	 * @throws NotFoundHttpException when no command is configured
+	 */
+	public function actionCreate()
+	{
+		if (empty($this->module->commands)) throw new NotFoundHttpException(Yii::t('yii', 'Page not found.'));
+
+		$model = new CommandForm(['commands' => $this->module->commands]);
+		if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+			$id = $this->getQueue()->delay((int)$model->delay * 60)->push($model->getJob());
+			$job = QueueJob::isAvailable() ? QueueJob::find()->select('id')->where(['message_id' => (string)$id])->orderBy(['id' => SORT_DESC])->scalar() : null;
+
+			return $job ? $this->redirect(['view', 'id' => $job]) : $this->redirect(['index']);
+		}
+
+		return $this->render('create', ['model' => $model]);
 	}
 
 	/**
