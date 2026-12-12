@@ -2,6 +2,7 @@
 
 namespace xpbl4\queue;
 
+use yii\helpers\StringHelper;
 use xpbl4\queue\models\QueueJob;
 use yii\base\Behavior;
 use yii\queue\ExecEvent;
@@ -42,6 +43,18 @@ class JobMonitor extends Behavior
 	}
 
 	/**
+	 * A readable title of a job: its `getTitle()` when it has one, otherwise the short name of its class.
+	 * @param object $job
+	 * @return string
+	 */
+	public static function title($job)
+	{
+		$title = method_exists($job, 'getTitle') ? (string)$job->getTitle() : '';
+
+		return mb_substr($title !== '' ? $title : StringHelper::basename(get_class($job)), 0, 255);
+	}
+
+	/**
 	 * @param PushEvent $event
 	 */
 	public function afterPush($event)
@@ -51,6 +64,7 @@ class JobMonitor extends Behavior
 		$model = new QueueJob([
 			'message_id' => (string)$event->id,
 			'job_class' => get_class($event->job),
+			'title' => static::title($event->job),
 			'job' => $this->owner->serializer->serialize($event->job),
 			'status' => QueueJob::STATUS_WAITING,
 			'ttr' => $event->ttr,
@@ -112,6 +126,7 @@ class JobMonitor extends Behavior
 			$model = new QueueJob([
 				'message_id' => (string)$event->id,
 				'job_class' => get_class($event->job),
+				'title' => static::title($event->job),
 				'job' => $this->owner->serializer->serialize($event->job),
 				'status' => QueueJob::STATUS_WAITING,
 				'ttr' => $event->ttr,

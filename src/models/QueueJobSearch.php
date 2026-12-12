@@ -16,7 +16,7 @@ class QueueJobSearch extends QueueJob
 	{
 		return [
 			[['id', 'status', 'attempt'], 'integer'],
-			[['message_id', 'job_class', 'schedule'], 'safe'],
+			[['title', 'schedule'], 'safe'],
 			[['pushed_at', 'started_at', 'finished_at'], 'validateDate'],
 		];
 	}
@@ -27,7 +27,7 @@ class QueueJobSearch extends QueueJob
 	 */
 	public function search($params)
 	{
-		$query = QueueJob::find()->select(['id', 'message_id', 'job_class', 'schedule', 'status', 'attempt', 'pushed_at', 'started_at', 'finished_at']);
+		$query = QueueJob::find()->select(['id', 'message_id', 'job_class', 'title', 'schedule', 'status', 'attempt', 'pushed_at', 'started_at', 'finished_at']);
 		$dataProvider = new ActiveDataProvider([
 			'query' => $query,
 			'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
@@ -35,8 +35,8 @@ class QueueJobSearch extends QueueJob
 
 		if (!($this->load($params) && $this->validate())) return $dataProvider;
 
-		$query->andFilterWhere(['id' => $this->id, 'status' => $this->status, 'attempt' => $this->attempt, 'message_id' => $this->message_id, 'schedule' => $this->schedule])
-			->andFilterWhere(['like', 'job_class', $this->job_class]);
+		$query->andFilterWhere(['id' => $this->id, 'status' => $this->status, 'attempt' => $this->attempt, 'schedule' => $this->schedule])
+			->andFilterWhere(['like', 'title', $this->title]);
 		foreach (['pushed_at', 'started_at', 'finished_at'] as $attribute) {
 			if (($range = static::dateRange($this->$attribute)) !== null) $query->andWhere(['between', $attribute, $range[0], $range[1]]);
 		}

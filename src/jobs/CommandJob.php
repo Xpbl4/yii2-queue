@@ -23,6 +23,21 @@ class CommandJob extends BaseObject implements JobInterface
 	public $params = [];
 
 	/**
+	 * @return string the command as it is typed in the console: `app/runtime-clean arg --option=value`
+	 */
+	public function getTitle()
+	{
+		$parts = [$this->route];
+		foreach ((array)$this->params as $key => $value) {
+			$value = $value === true ? '' : (string)$value;
+			if (preg_match('/\s/', $value)) $value = '"'.$value.'"';
+			$parts[] = is_int($key) ? $value : '--'.$key.($value === '' ? '' : '='.$value);
+		}
+
+		return implode(' ', $parts);
+	}
+
+	/**
 	 * {@inheritdoc}
 	 */
 	public function execute($queue)

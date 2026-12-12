@@ -23,8 +23,7 @@ $this->params['breadcrumbs'][] = $this->title;
 		'tableOptions' => ['class' => 'table table-striped table-hover'],
 		'columns' => [
 			['class' => ActionColumn::class, 'template' => '{view}'],
-			'id',
-			'job_class',
+			'title',
 			'schedule',
 			['attribute' => 'status', 'value' => 'statusLabel', 'filter' => QueueJob::statusLabels()],
 			'attempt',

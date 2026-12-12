@@ -18,18 +18,18 @@ $this->params['breadcrumbs'][] = $this->title;
 	<?= DetailView::widget([
 		'model' => $model,
 		'attributes' => [
-			'id',
-			'message_id',
-			'job_class',
-			'schedule',
+			'title',
 			['attribute' => 'status', 'value' => $model->statusLabel],
-			'attempt',
-			'ttr',
-			'delay',
+			['attribute' => 'error', 'format' => 'raw', 'visible' => $model->error !== null, 'value' => function ($model) {
+				list($message, $trace) = $model->errorParts;
+				return Html::tag('div', Html::encode($message), ['class' => 'text-danger'])
+					.($trace === null ? '' : Html::tag('details', Html::tag('summary', Yii::t('xpbl4/queue', 'Stack trace')).Html::tag('pre', Html::encode($trace))));
+			}],
+			['attribute' => 'schedule', 'visible' => $model->schedule !== null],
 			'pushed_at:datetime',
-			'started_at:datetime',
-			'finished_at:datetime',
-			['attribute' => 'error', 'format' => 'raw', 'value' => $model->error === null ? null : Html::tag('pre', Html::encode($model->error))],
+			['attribute' => 'started_at', 'format' => 'datetime', 'visible' => $model->started_at !== null],
+			['attribute' => 'finished_at', 'format' => 'datetime', 'visible' => $model->finished_at !== null],
+			['attribute' => 'attempt', 'visible' => $model->attempt > 1],
 		],
 	]) ?>
 </div>

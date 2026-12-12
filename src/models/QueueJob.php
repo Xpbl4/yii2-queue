@@ -11,6 +11,7 @@ use yii\db\ActiveRecord;
  * @property int $id
  * @property string $message_id id of the message in the queue
  * @property string $job_class
+ * @property string|null $title readable title, see JobMonitor::title()
  * @property string $job the serialized job
  * @property string|null $schedule name of the scheduled job that pushed it
  * @property int $status
@@ -68,7 +69,8 @@ class QueueJob extends ActiveRecord
 		return [
 			'id' => Yii::t('xpbl4/queue', 'ID'),
 			'message_id' => Yii::t('xpbl4/queue', 'Message'),
-			'job_class' => Yii::t('xpbl4/queue', 'Job'),
+			'job_class' => Yii::t('xpbl4/queue', 'Job class'),
+			'title' => Yii::t('xpbl4/queue', 'Job'),
 			'schedule' => Yii::t('xpbl4/queue', 'Schedule'),
 			'status' => Yii::t('xpbl4/queue', 'Status'),
 			'attempt' => Yii::t('xpbl4/queue', 'Attempts'),
@@ -103,5 +105,15 @@ class QueueJob extends ActiveRecord
 	public function canCancel()
 	{
 		return $this->status == self::STATUS_WAITING;
+	}
+
+	/**
+	 * @return array [message, trace] of the error: what went wrong, and where in the code (for a developer)
+	 */
+	public function getErrorParts()
+	{
+		$parts = preg_split('/\R\s*Stack trace:\R/', (string)$this->error, 2);
+
+		return [trim($parts[0]), isset($parts[1]) ? trim($parts[1]) : null];
 	}
 }

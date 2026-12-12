@@ -1,5 +1,11 @@
 # Change Log
 
+## 1.0.3
+
+- Job log: a readable title of the job (`title` column, migration `m261212_200000_queue_job_title`): `getTitle()` of the job, e.g. the console command of `CommandJob`, otherwise the short class name. The list and the filter use it instead of the class.
+- Job view: no queue message id, TTR or delay; empty fields are hidden; the error message is shown and the stack trace is folded.
+- Schedule: the job column shows the job title.
+
 ## 1.0.2
 
 - Job log: put a console command from `Module::$commands` to the queue, with parameters and a delay (`models\CommandForm`).

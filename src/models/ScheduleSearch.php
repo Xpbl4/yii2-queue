@@ -2,6 +2,7 @@
 
 namespace xpbl4\queue\models;
 
+use xpbl4\queue\JobMonitor;
 use xpbl4\queue\Scheduler;
 use Yii;
 use yii\base\Model;
@@ -72,7 +73,7 @@ class ScheduleSearch extends Model
 			$models[] = [
 				'name' => $name,
 				'schedule' => $config['schedule'],
-				'job' => is_array($job) ? ($job['class'] ?? '').(isset($job['route']) ? ' '.$job['route'] : '') : (is_string($job) ? $job : get_class($job)),
+				'job' => JobMonitor::title(is_object($job) ? $job : Yii::createObject($job)),
 				'next' => $scheduler->getNextRun($name),
 				'last' => $scheduler->getLastJob($name),
 				'paused' => $paused[$name] ?? null,
